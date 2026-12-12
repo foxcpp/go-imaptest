@@ -8,7 +8,12 @@ type StressCfg struct {
 	State        *StateArgs
 	Clients      int
 	SecondsToRun int
-	Rawlog       bool
+
+	// Save and dump IMAP session log.
+	Rawlog bool
+
+	// Fail if imaptest state machine check fails (not scripted test failure).
+	FailOnStateError bool
 }
 
 func RunStress(t testing.TB, cfg StressCfg) {
@@ -25,5 +30,5 @@ func RunStress(t testing.TB, cfg StressCfg) {
 		Secs:    cfg.SecondsToRun,
 		Clients: cfg.Clients,
 		Rawlog:  cfg.Rawlog,
-	})
+	}, cfg.FailOnStateError)
 }

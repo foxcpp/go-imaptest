@@ -14,6 +14,9 @@ type ScriptedConfig struct {
 
 	// Disable parallel execution for multiple tests.
 	NoParallel bool
+
+	// Fail if imaptest state machine check fails (not scripted test failure).
+	FailOnStateError bool
 }
 
 type scriptedTest struct {
@@ -80,6 +83,8 @@ func collectTests(t testing.TB, scriptsDir string) map[string]*scriptedTest {
 }
 
 func RunScriptedDir(t *testing.T, cfg ScriptedConfig, testsDirectory string) {
+	t.Helper()
+
 	tests := collectTests(t, testsDirectory)
 
 	for _, test := range tests {
@@ -94,6 +99,8 @@ func RunScriptedDir(t *testing.T, cfg ScriptedConfig, testsDirectory string) {
 }
 
 func RunScripted(t testing.TB, cfg ScriptedConfig, script, mbox string) {
+	t.Helper()
+
 	cfg.ImaptestPath = imaptestBinary(t, cfg.ImaptestPath)
 
 	runScripted(t, cfg, &scriptedTest{
@@ -104,6 +111,8 @@ func RunScripted(t testing.TB, cfg ScriptedConfig, script, mbox string) {
 }
 
 func runScripted(t testing.TB, cfg ScriptedConfig, test *scriptedTest) {
+	t.Helper()
+
 	dir := t.TempDir()
 	t.Log("Test temporary directory:", dir)
 
@@ -125,7 +134,8 @@ func runScripted(t testing.TB, cfg ScriptedConfig, test *scriptedTest) {
 		User:   srv.Username,
 		Pass:   srv.Password,
 		Rawlog: cfg.Rawlog,
-	})
+		Test:   filepath.Join(dir, "test"),
+	}, cfg.FailOnStateError)
 	outString := string(out)
 
 	t.Log(outString)

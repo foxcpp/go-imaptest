@@ -21,7 +21,7 @@ func imaptestBinary(t testing.TB, override string) string {
 
 // RunRaw starts imaptest with provided args and minimal preparation to capture
 // output. You generally should use more specific wrappers like RunStress and RunScripted.
-func RunRaw(t testing.TB, binaryPath string, args *Args) (output []byte) {
+func RunRaw(t testing.TB, binaryPath string, args *Args, failOnStateError bool) (output []byte) {
 	t.Helper()
 
 	resolvedBinaryPath := imaptestBinary(t, binaryPath)
@@ -34,7 +34,7 @@ func RunRaw(t testing.TB, binaryPath string, args *Args) (output []byte) {
 	// with the other parallel subtests.
 	cmd.Dir = t.ArtifactDir()
 	cmd.Stdout = &imaptestOut
-	cmd.Stderr = testLogWriter(t, "imaptest")
+	cmd.Stderr = testLogWriter(t, "imaptest", failOnStateError)
 	t.Log("running", cmd.Path, cmd.Args)
 	if err := cmd.Run(); err != nil {
 		t.Error(err)
