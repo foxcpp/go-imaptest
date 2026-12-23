@@ -157,7 +157,7 @@ func runScripted(t testing.TB, cfg ScriptedConfig, test *scriptedTest) {
 			}
 			if strings.HasPrefix(f.Name(), "rawlog") {
 				t.Log(f.Name(), "contents:")
-				rawLogBlob, err := os.ReadFile(filepath.Join(dir, f.Name()))
+				rawLogBlob, err := os.ReadFile(filepath.Join(t.ArtifactDir(), f.Name()))
 				if err != nil {
 					t.Fatal(err)
 				}

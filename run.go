@@ -35,7 +35,7 @@ func RunRaw(t testing.TB, binaryPath string, args *Args, failOnStateError bool) 
 	cmd.Dir = t.ArtifactDir()
 	cmd.Stdout = &imaptestOut
 	cmd.Stderr = testLogWriter(t, "imaptest", failOnStateError)
-	t.Log("running", cmd.Path, cmd.Args)
+	t.Log("running", cmd.Path, cmd.Args, "in", cmd.Dir)
 	if err := cmd.Run(); err != nil {
 		t.Error(err)
 	}
